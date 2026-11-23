@@ -4,6 +4,7 @@
 export const sources = {
   vue: 'https://github.com/vuejs/docs',
   nuxt: 'https://github.com/nuxt/nuxt',
+  nuxtui: 'https://github.com/nuxt/ui',
   vite: 'https://github.com/vitejs/vite',
   pnpm: 'https://github.com/pnpm/pnpm.io',
   vitest: 'https://github.com/vitest-dev/vitest',
