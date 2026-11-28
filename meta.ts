@@ -16,6 +16,7 @@ export const sources = {
  * Hand-written skills with Anthony Fu's preferences/tastes/recommendations
  */
 export const manual = [
+  'commit',
   'fork-skill',
   'pull',
   'query',
