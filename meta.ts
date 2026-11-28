@@ -18,4 +18,5 @@ export const sources = {
 export const manual = [
   'antfu-query',
   'antfu-simplify',
+  'fork-skill',
 ]
