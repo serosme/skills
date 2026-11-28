@@ -16,8 +16,6 @@ export const sources = {
  * Hand-written skills with Anthony Fu's preferences/tastes/recommendations
  */
 export const manual = [
-  'antfu',
   'antfu-query',
   'antfu-simplify',
-  'antfu-upgrade-deps',
 ]
