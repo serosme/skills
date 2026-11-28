@@ -17,5 +17,6 @@ export const sources = {
  */
 export const manual = [
   'fork-skill',
+  'query',
   'upgrade-deps',
 ]
