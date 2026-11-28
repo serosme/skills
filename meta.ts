@@ -19,4 +19,5 @@ export const manual = [
   'antfu-query',
   'antfu-simplify',
   'fork-skill',
+  'upgrade-deps',
 ]
