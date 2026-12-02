@@ -20,5 +20,10 @@ export const manual = [
   'fork-skill',
   'pull',
   'query',
+  'spec-archive',
+  'spec-design',
+  'spec-init',
+  'spec-verify',
+  'spec-write',
   'upgrade-deps',
 ]
