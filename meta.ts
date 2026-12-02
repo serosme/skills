@@ -21,6 +21,7 @@ export const manual = [
   'pull',
   'query',
   'spec-archive',
+  'spec-baseline',
   'spec-design',
   'spec-init',
   'spec-verify',
