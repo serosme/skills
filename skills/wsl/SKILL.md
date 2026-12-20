@@ -5,7 +5,7 @@ description: Windows Subsystem for Linux (WSL) — run Linux distros and Linux c
 
 WSL runs a real Linux kernel in a lightweight, managed Hyper-V VM. Each distro is a container inside that VM with its own VHDX. `wsl.exe` drives distros; `wslc.exe` (WSL 2.9.3+) builds and runs OCI Linux containers with no Docker daemon.
 
-> Based on the WSL docs at commit `526e577` (2026-11-06). `wslc` requires WSL 2.9.3+.
+> Based on the WSL docs at commit `95d0037` (2026-12-19). `wslc` requires WSL 2.9.3+.
 
 ## Core
 

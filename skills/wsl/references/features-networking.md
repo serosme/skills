@@ -24,7 +24,6 @@ wsl -d <Distro> hostname -I        # distro IP as seen by Windows (uppercase -I)
 
 ```bash
 ip route show | grep -i default | awk '{ print $3 }'   # Windows host IP as seen from WSL
-cat /etc/resolv.conf                                   # alternative host IP source
 ```
 
 Lowercase `hostname -i` is a diagnostic placeholder (`127.0.1.1`), not the routable address. Both tricks are unnecessary in mirrored mode.

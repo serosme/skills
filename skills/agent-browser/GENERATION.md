@@ -1,6 +1,6 @@
 # Generation Info
 
-- **Source:** <https://github.com/vercel-labs/agent-browser/tree/ddf1e81cacfaf5c1e3fc2c004e4372875e03f38c/skills/agent-browser>
+- **Source:** <https://github.com/vercel-labs/agent-browser/tree/bd5d91b1a0c56ea784a2198fb2e55b228d1c2559/skills/agent-browser>
 
 ## Local Changes
 

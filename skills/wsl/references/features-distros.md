@@ -14,7 +14,7 @@ wsl --install -d Ubuntu-24.04 --location D:\wsl\ubuntu --web-download
 wsl --list --online                            # valid -d values
 ```
 
-`wsl --install` only works when WSL itself is absent — if it prints help, use `wsl --install -d <Distro>` or update first. Old builds: see the manual install path (enable `VirtualMachinePlatform` + install the kernel MSI).
+`wsl --install` only works when WSL itself is absent — if it prints help, use `wsl --install -d <Distro>` or update first. Old builds: see the manual install path (enable `VirtualMachinePlatform` + install the kernel MSI). Store WSL 2 needs only the "Virtual Machine Platform" feature (a subset of Hyper-V); the "Windows Subsystem for Linux" optional component is only for WSL 1 (`--enable-wsl1`) or the inbox build.
 
 Offline install: install the WSL MSI from GitHub releases, `dism /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart`, then import a `.wsl`/tar distribution.
 
@@ -51,7 +51,7 @@ Use **WSL 2** (full kernel, full syscall compatibility, systemd, containers, fas
 
 - project files must stay on NTFS and are consumed by Linux tools (WSL 1 crosses filesystems faster)
 - you need the same files built by both Windows and Linux toolchains
-- strict memory constraints apply (WSL 2 caches pages until the VM shuts down)
+- strict memory constraints apply (WSL 2 returns cached pages to Windows automatically via `autoMemoryReclaim` in `.wslconfig`; see [core-config](core-config.md))
 
 Serial/USB is no longer a WSL 1 reason — WSL 2 does USB via usbipd-win. WSL 2 also needs virtualization enabled and coexists with VMware 15.5.5+, but not older VirtualBox setups.
 

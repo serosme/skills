@@ -1,8 +1,8 @@
 # Generation Info
 
-- **Source:** <https://github.com/MicrosoftDocs/WSL/tree/526e57752f7241dc7e98f14b1033905e8e675587>
+- **Source:** <https://github.com/MicrosoftDocs/WSL/tree/95d0037cf581993b2fc713826993f752e5c80deb>
 
-## 本地偏好
+## Local Changes
 
 - frontmatter 只有 `name` 与 `description`。
 - 文件前缀统一为 `features-`。

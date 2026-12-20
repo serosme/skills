@@ -1,3 +1,3 @@
 # Generation Info
 
-- **Source:** <https://github.com/cli/cli/tree/402901daf95f1035868ff9b3ca73ed4e5a9c9e5c/skills/gh>
+- **Source:** <https://github.com/cli/cli/tree/c74e78b8edd6d50cc41e4db2be4865513e43ee9b/skills/gh>

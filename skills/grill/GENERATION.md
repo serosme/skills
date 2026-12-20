@@ -1,6 +1,6 @@
 # Generation Info
 
-- **Source:** <https://github.com/antfu/skills/tree/4d26183aa3b91563455ad335ddaecd110711b59c/skills/antfu-query>
+- **Source:** <https://github.com/antfu/skills/tree/33347c73b1227a4e15ee653fc4d617ac2e820b86/skills/antfu-query>
 
 ## Local Changes
 

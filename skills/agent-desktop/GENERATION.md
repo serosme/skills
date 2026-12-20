@@ -1,3 +1,3 @@
 # Generation Info
 
-- **Source:** <https://github.com/vercel-labs/agent-desktop/tree/2edc6b7430818cf006ff9f6cd1de726034be9e58/skills/agent-desktop>
+- **Source:** <https://github.com/vercel-labs/agent-desktop/tree/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/skills/agent-desktop>
