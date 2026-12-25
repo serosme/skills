@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: Simplify the uncommitted changes of the working tree with an ablation study - remove each piece of the diff and keep only what is proven needed - so the result has just-right abstraction, minimal clean code, and stays robust and universal.
+description: Review the uncommitted changes of the working tree with an ablation study and report what can be removed, simplified, or kept - without editing files or asking for confirmation.
 disable-model-invocation: true
 metadata:
   author: Anthony Fu
@@ -9,25 +9,24 @@ metadata:
 
 # Simplify Changes
 
-Review the **current changes** (the uncommitted working tree) and cut them down to the smallest correct diff, the way a skilled developer would. The method is an **ablation study**: remove each piece, check whether anything that matters breaks, and keep only what earns its place.
+Review the **current changes** (the uncommitted working tree) and report how to cut them down to the smallest correct diff, the way a skilled developer would. The method is an **ablation study**: evaluate removing each piece, reason about whether anything that matters breaks, and recommend keeping only what earns its place. **Report only**: do not modify files and do not ask the user for confirmation.
 
 Goal: clean, minimal code with the **just-right abstraction**, that is also **robust** (handles real edge cases) and **universal** (solves the general case, not only the one that triggered the change).
 
 ## Hard Rules
 
 - **Behavior stays the same.** Simplify only. Do not add features, change public APIs, or fix unrelated issues. Report unrelated findings instead.
-- **Scope is the diff.** Only touch code the change introduced or modified, plus code that must change to remove it. Do not refactor the surrounding codebase.
-- **Every removal is verified.** Run the repo's tests, typecheck, and lint after each batch. If a check has no coverage for the removed piece, reason about it explicitly or keep it.
+- **Scope is the diff.** Only analyze code the change introduced or modified, plus code that would need to change to remove it. Do not refactor the surrounding codebase.
+- **Read-only analysis.** Do not edit files, run ablations against the working tree, or ask for confirmation with a question tool. Back each recommended cut with concrete evidence from the diff, callers, types, or tests; if uncertain, recommend keeping it.
 - Match the surrounding code's style, naming, and comment density.
 
 ## Workflow
 
 1. **Get the diff.** Use `git diff HEAD` for the uncommitted work in the working tree, plus any files the change adds that are not tracked yet. Read the full diff and the files around it. Note the goal of the change in one sentence; it is the yardstick for everything below.
 2. **Inventory the pieces.** List each unit the diff adds: function, parameter, option, branch, type, file, dependency, abstraction layer, comment, test. See [Ablation Study](#ablation-study).
-3. **Ablate.** For each piece, try removing, inlining, or merging it. Decide keep or cut using [Keep vs Cut](#keep-vs-cut).
-4. **Confirm, then apply.** Group the cuts into small batches. For each batch, list the pieces (piece, ablation, why) and ask the user with the question tool before touching code; apply only the cuts they approve. After each batch run focused checks (tests, typecheck, lint). Revert a cut that breaks behavior; that piece is now proven needed.
-5. **Check the result.** Re-read the final diff as a reviewer. Is each remaining line explained by the one-sentence goal? Is it still robust and general?
-6. **Report.** Show a short table of what was cut or kept and why, plus the diff size before and after (`git diff --stat`). Do not commit unless asked.
+3. **Ablate.** For each piece, evaluate removing, inlining, or merging it against callers, types, and existing tests. Decide keep or cut using [Keep vs Cut](#keep-vs-cut).
+4. **Check the recommendations.** Re-read the proposed cuts as a reviewer. If they were applied, would each remaining line be explained by the one-sentence goal? Would it still be robust and general?
+5. **Report.** Show a short table of what to cut or keep and why, plus the current diff size (`git diff --stat`). Do not modify files, ask for confirmation, or commit.
 
 ## Ablation Study
 
@@ -39,7 +38,7 @@ For every piece in the diff, ask: *if I delete this, what concretely breaks?*
 | Wrapper / abstraction layer | Call the underlying thing directly | It hides real complexity or a likely-to-change boundary |
 | Parameter / option / config | Hardcode the only used value | A real caller needs a different value now |
 | Type / interface / generic | Use the inferred or existing type | It is exported, or inference gives a worse or wrong type |
-| Branch / guard / try-catch | Delete it and run tests | It guards a reachable case (real input, real failure), not an impossible one |
+| Branch / guard / try-catch | Remove it conceptually | It guards a reachable case (real input, real failure), not an impossible one |
 | New file / module | Merge it into its only consumer | It has multiple consumers or a distinct responsibility |
 | Dependency | Replace with a few lines or an existing dep | It handles hard edge cases you would otherwise get wrong |
 | Duplicate logic | Reuse an existing util in the repo | No equivalent exists (search first) |
@@ -81,11 +80,11 @@ If an abstraction is too small, merge; if a function does several unrelated thin
 ```md
 | # | Piece | Action | Why |
 |---|-------|--------|-----|
-| 1 | `parseOptions()` in src/cli.ts | inlined | one caller, 3 lines |
-| 2 | `retry` option | removed | no caller passes it; default is enough |
-| 3 | `try/catch` in fetchData | kept | network errors reach users; test covers it |
+| 1 | `parseOptions()` in src/cli.ts | inline | one caller, 3 lines |
+| 2 | `retry` option | remove | no caller passes it; default is enough |
+| 3 | `try/catch` in fetchData | keep | network errors reach users; test covers it |
 
-Diff: +142 -8 -> +61 -8. Tests, typecheck, lint pass.
+Current diff: +142 -8 (`git diff --stat`). No files modified.
 ```
 
 List anything noticed but out of scope (unrelated bugs, wider refactors) separately, and leave it alone.
