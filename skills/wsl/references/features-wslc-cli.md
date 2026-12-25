@@ -5,7 +5,7 @@ description: wslc.exe — build and run Linux containers on Windows without Dock
 
 # WSL Container CLI (`wslc`)
 
-`wslc.exe` ships inside WSL and runs OCI images in a WSL-managed session VM — no Docker daemon, no Docker Desktop, no separate engine. The goals are Docker-CLI familiarity plus tight Windows integration.
+`wslc.exe` (also aliased as `container.exe`) ships inside WSL and runs OCI images in a WSL-managed session VM — no Docker daemon, no Docker Desktop, no separate engine. The goals are Docker-CLI familiarity plus tight Windows integration.
 
 > **Requirements:** WSL 2.9.3+ (`wsl --update`, then `wsl --version`). Feature is managed by enterprise policy (`Allow WSL container`, `Allow privileged WSL containers`, registry allowlist) — a blocked policy yields connection/permission errors, not a missing binary.
 

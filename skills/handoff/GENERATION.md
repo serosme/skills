@@ -1,6 +1,6 @@
 # Generation Info
 
-- **Source:** <https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/handoff>
+- **Source:** <https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/productivity/handoff>
 
 ## Local Changes
 

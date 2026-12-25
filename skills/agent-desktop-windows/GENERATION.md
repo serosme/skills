@@ -1,3 +1,9 @@
 # Generation Info
 
-- **Source:** <https://github.com/vercel-labs/agent-desktop/tree/5cea3a7d4a06193191602e34b11f61e2d70ddbd6/skills/agent-desktop-windows>
+- **Source:** <https://github.com/vercel-labs/agent-desktop/tree/433a9ca3624e44ebdd56827e9b5017fb19803a32/skills/agent-desktop-windows>
+
+## Local Changes
+
+| Upstream place | Change                                | Why        |
+| -------------- | ------------------------------------- | ---------- |
+| frontmatter    | 新增 `disable-model-invocation: true` | 仅手动调用 |

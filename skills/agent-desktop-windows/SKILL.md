@@ -6,6 +6,7 @@ requirements:
 description: >
   Windows setup and troubleshooting for agent-desktop: PowerShell refs,
   interactive sessions, UIPI, foreground-safe routes, and verification.
+disable-model-invocation: true
 ---
 
 # agent-desktop on Windows

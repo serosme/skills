@@ -7,6 +7,7 @@ description: >
   Operate desktop apps on macOS, Windows, and Linux through native accessibility
   trees with agent-desktop. Use for desktop GUI tasks: observe controls, click,
   edit fields, navigate menus, manage windows, launch apps, or read notifications.
+disable-model-invocation: true
 ---
 
 # agent-desktop
