@@ -17,7 +17,7 @@ Goal: clean, minimal code with the **just-right abstraction**, that is also **ro
 
 - **Behavior stays the same.** Simplify only. Do not add features, change public APIs, or fix unrelated issues. Report unrelated findings instead.
 - **Scope is the diff.** Only analyze code the change introduced or modified, plus code that would need to change to remove it. Do not refactor the surrounding codebase.
-- **Read-only analysis.** Do not edit files, run ablations against the working tree, or ask for confirmation with a question tool. Back each recommended cut with concrete evidence from the diff, callers, types, or tests; if uncertain, recommend keeping it.
+- **Read-only analysis.** Do not edit files or run ablations against the working tree. Back each recommended cut with concrete evidence from the diff, callers, types, or tests; if uncertain, recommend keeping it.
 - Match the surrounding code's style, naming, and comment density.
 
 ## Workflow
