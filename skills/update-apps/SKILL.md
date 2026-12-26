@@ -1,6 +1,6 @@
 ---
 name: update-apps
-description: 检查 Windows 上由 Scoop、WinGet 和 mise 管理的软件更新，简述各项变化，标明需要退出的软件。经用户确认后先批量下载，再逐项更新并报告结果。
+description: 检查 Windows 软件更新，概述版本变化和更新前的注意事项。经用户确认后更新所选软件，验证并报告结果。
 disable-model-invocation: true
 ---
 
@@ -18,23 +18,10 @@ disable-model-invocation: true
 
 ## 检查可用更新
 
-默认检查三个包管理器。用户指定软件或来源时，仅检查指定范围。
-检查前由包管理器刷新软件源，允许 Scoop 同时更新自身，无需单独确认。
+默认检查 [Scoop](references/scoop.md)、[WinGet](references/winget.md) 和 [mise](references/mise.md)。
+用户指定软件或来源时，仅检查指定范围。先阅读对应参考文件，按各来源的规则检查更新并汇总为一份清单。
 用户确认前不下载应用安装包、不更新应用、不清理旧版本、不关闭进程。
 软件源刷新失败时注明受影响的范围，不手动操作软件源仓库。
-
-- **Scoop**：先执行不带参数的 `scoop update` 更新 Scoop 自身并刷新软件源，
-  再用 `scoop list` 和 `scoop status --local` 检查安装来源、版本及锁定状态。
-  需要补充信息时使用 `scoop info <app> --verbose`。通过 URL 安装的软件保留原清单地址。
-- **WinGet**：先执行 `winget source update` 刷新软件源，
-  再用 `winget upgrade --disable-interactivity` 获取候选项。
-  用 `winget list --id <id> --exact --details` 核对本机安装信息，
-  用 `winget show --id <id> --exact --source <source> --version <version>`
-  核对目标包。比较发行渠道、发布者、安装范围和安装程序类型。
-  已确认渠道不符或安装程序不适用的项目直接排除，不在清单中列为待核实。
-  仅凭名称、包 ID 或版本号不能确认匹配。不得自行添加版本锁定。
-- **mise**：通过 `mise outdated --global --json` 检查全局工具。
-  遵守配置中的版本范围，不使用 `--bump`，不修改项目配置或依赖。
 
 根据安装路径和来源合并重复记录，保留独立安装的同名软件。
 通过进程路径、可执行文件名和关联服务检查占用情况。
@@ -60,81 +47,24 @@ disable-model-invocation: true
 
 ## 执行更新
 
-按用户确认的清单分两步执行。先完成所有来源的下载尝试，再逐项更新。
-正在运行的软件也要尝试下载，下载期间无需退出。单项失败不影响其他独立项目。
+复核选定项目的安装实例、目标版本、架构、版本锁定及依赖。已达到目标版本的项目直接跳过。
+新增项目、目标版本变化或需要额外安装的依赖须另行确认。单项失败不影响其他独立项目。
 
-### 第一步：下载安装包
+按各来源的规则预下载并校验安装包。下载或校验失败时暂停该项更新。
+用户仅要求下载时，报告预下载结果，其余待更新项目标记为 `更新时下载`，不更新、不清理。
 
-复核安装实例、目标版本、架构、版本锁定及依赖。已达到目标版本的项目无需下载。
-新增项目、目标版本变化或需要额外安装的依赖须另行确认。
-由包管理器查找、复用和校验缓存。记录每项的目标版本、下载结果及可用的文件位置。
+预下载阶段结束后，先处理更新时下载的项目，再处理已预下载的项目。
 
-- **Scoop**：按原安装来源选择以下一条命令。`$arch` 使用已安装应用的架构。
+1. 复查版本和进程占用。仍在运行时暂缓更新，保留已有缓存供退出后重试。
+2. 按对应参考文件更新，随后核对原安装实例和实际版本。
+3. 仅在本轮更新成功且已核实达到目标版本后，按参考文件清理该项，再处理下一项。
+   清理失败时保留更新结果，记录原因并继续。
 
-  ```powershell
-  # 从软件源安装的应用
-  scoop download "$bucket/$app" --arch $arch --no-update-scoop
-  ```
+不强制关闭进程，不自动重启电脑，不解除版本锁定，不使用全量更新命令，不清空共享缓存。
 
-  ```powershell
-  # 通过 URL 安装的应用，传入原始 JSON 清单地址
-  scoop download $manifestUrl --arch $arch --no-update-scoop
-  ```
-
-  由 Scoop 解析清单、下载文件并校验哈希。核对命令输出中的版本和校验结果。
-  需要查看缓存时使用 `scoop cache show <app>`。
-- **WinGet**：按包 ID、来源、版本、架构和安装范围选择安装程序。
-  将文件保存至工作区 `tmp/update-apps/` 下按包 ID 和版本划分的独立目录。
-  记录下载文件和校验结果，避免覆盖其他安装包。
-
-  ```powershell
-  winget download --id $id --exact --source $source --version $version `
-    --architecture $arch --scope $scope --download-directory $directory `
-    --skip-dependencies --disable-interactivity
-  ```
-
-- **mise**：仅在本机 mise 支持独立下载并复用缓存时使用该功能。
-  否则标记为 `更新时下载`，由 `mise upgrade` 处理。不得用安装命令代替预下载。
-
-所有选定项目均已完成下载尝试或明确不支持预下载后，才能开始第二步。
-下载失败或校验未通过的项目暂停更新。不得将下载失败视为不支持预下载。
-用户仅要求下载时，在此停止并报告结果，不更新、不清理。
-
-### 第二步：逐项更新
-
-先处理仍需联网的项目，再处理可使用本地缓存的项目。逐项复查版本、缓存和进程占用。
-仍在运行的软件暂缓更新，保留已下载的文件供退出后重试。
-不强制关闭进程，不自动重启电脑，不解除版本锁定，不使用全量更新命令。
-
-- **Scoop**：已下载且本地清单仍匹配时，直接执行 `scoop update <app> --independent`。
-  退出应用后重试时不主动重复刷新软件源，由 Scoop 复用并校验缓存，不使用 `--no-cache`。
-  Scoop 自动同步软件源或读取 URL 清单时仍可能需要联网。
-  同时检查退出码、PowerShell 错误记录及以 `ERROR` 开头的消息。
-  用 `scoop list` 复核应用版本。
-  全局安装的应用在更新和清理时均加上 `--global`。
-- **WinGet**：使用 `winget upgrade` 更新。该命令不保证复用 `winget download`
-  导出的文件，可能需要重新联网下载。完成后用 `winget list --id <id> --exact --details`
-  核对安装位置及版本。
-
-  ```powershell
-  winget upgrade --id $id --exact --source $source --version $version `
-    --architecture $arch --scope $scope --disable-interactivity
-  ```
-
-- **mise**：用 `mise upgrade --global <tool> --no-prune` 更新指定工具，
-  通过 `mise ls --global` 核对实际版本。
-
-## 清理与报告
-
-仅当本轮选定的所有项目均已核实达到目标版本时，才可清理。
-任一来源仍有未完成、跳过、失败或无法验证的选定项目时，整批保留有效缓存和旧版本，
-不执行任何额外清理。重试时由包管理器重新核验并尽量复用缓存。
-
-清理仅限本轮产生的临时安装包和已成功更新的 Scoop 应用旧版本。
-使用 `scoop cleanup <app>` 清理旧版本，该命令默认保留下载缓存。
-不清空共享缓存，不删除其他任务的文件。
+## 报告结果
 
 沿用原编号，仅列出选定项目的 `编号`、`软件` 和 `结果`。
-成功项注明实际版本。已下载但仍在运行的项目标记为 `已下载，需先退出`。
-其他未完成项简述原因，必要时注明缓存保留情况、重启要求或清理错误。
-下载完成不代表更新成功。
+成功项注明实际版本。清理失败或因范围不明而跳过时，在同一项中注明原因。
+仍在运行的项目按下载进度标记为 `需先退出` 或 `已下载，需先退出`。
+其他未完成项简述原因，必要时注明重启要求。
