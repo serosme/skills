@@ -7,10 +7,14 @@
 检查前可直接执行不带参数的 `scoop update` 更新 Scoop 自身并刷新软件源，无需单独确认。
 随后用 `scoop list` 和 `scoop status --local` 检查安装来源、版本及锁定状态。
 需要补充信息时使用 `scoop info <app> --verbose`。通过 URL 安装的软件保留原清单地址。
+不使用 `scoop list --json`，该参数会被当作应用名过滤条件。
 
 ## 预下载
 
-按原安装来源选择以下一条命令。`$arch` 使用已安装应用的架构。
+从 `scoop info` 的 `Installed` 字段取得已安装版本目录，用 `Get-Content -Raw` 和
+`ConvertFrom-Json` 读取该目录的 `scoop-install.json`，文件不存在时读取旧版 `install.json`。
+用 `architecture` 设置 `$arch`，核对 `bucket` 或原清单地址后选择以下一条命令。
+无法确认架构或来源时暂停该项，不从可用架构列表猜测。
 
 ```powershell
 # 从软件源安装的应用
@@ -28,11 +32,13 @@ scoop download $manifestUrl --arch $arch --no-update-scoop
 ## 更新与验证
 
 已下载且本地清单仍匹配时，直接执行 `scoop update <app> --independent`。
-退出应用后重试时不主动重复刷新软件源，由 Scoop 复用并校验缓存，不使用 `--no-cache`。
+用户手动重试时沿用同一更新命令，由 Scoop 复用并校验缓存，不额外刷新软件源或使用 `--no-cache`。
 Scoop 自动同步软件源或读取 URL 清单时仍可能需要联网。
 同时检查退出码、PowerShell 错误记录及以 `ERROR` 开头的消息。
-用 `scoop list` 复核应用版本。
+用 `scoop list <app>` 复核应用版本。即使退出码为零，出现
+`Running process detected, skip updating.` 且版本未变时，仍按占用跳过处理。
 全局安装的应用在更新和清理时均加上 `--global`。
+若更新 mise 时提示 `mise.exe` 仍在运行，提醒用户退出通过 mise 启动且仍在运行的工具和会话。
 
 ## 清理
 

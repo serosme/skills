@@ -10,11 +10,16 @@
 ## 更新与验证
 
 用 `mise upgrade --global <tool> --no-prune` 更新指定工具，
-通过 `mise ls --global` 核对实际版本。
+通过 `mise ls --global <tool>` 核对实际版本。
 
 ## 清理
 
 先执行 `mise prune --tools <tool> --dry-run`，核对该工具的待删除版本和路径。
+若输出包含 `is kept: still running`，说明 mise 主动保留了运行中的版本，预览本身未因此失败。
+若被保留的是本次升级前的旧版本，停止该项清理，报告旧版本待清理。
+提示用户退出相关会话后重新预览，确认候选项均可删除后再单独执行 `mise prune --tools <tool>`。
+分开给出两条命令，手动清理不加 `--yes`。
+
 mise 只能识别已跟踪的配置和工具入口。若预览失败、涉及其他工具或目标版本，
 或已知有未跟踪的项目仍需这些版本，跳过清理并说明原因。
 
