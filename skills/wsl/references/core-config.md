@@ -129,7 +129,7 @@ useWindowsTimezone=true
 
 | Section | Keys |
 |:--------|:-----|
-| `[automount]` | `enabled` (true), `mountFsTab` (true), `root` (`/mnt/`), `options` (DrvFs: `uid`, `gid`, `umask=022`, `fmask=000`, `dmask=000`, `metadata`, `case`), `ldconfig` (true), `cgroups` (`v2`) |
+| `[automount]` | `enabled` (true), `mountFsTab` (true), `root` (`/mnt/`), `options` (DrvFs: `uid`, `gid`, `umask=000`, `fmask=000`, `dmask=000`, `metadata`, `case`), `ldconfig` (true), `cgroups` (`v2`) |
 | `[network]` | `generateHosts` (true), `generateResolvConf` (true), `hostname` (Windows hostname) |
 | `[interop]` | `enabled` (true, launching Windows processes), `appendWindowsPath` (true) |
 | `[user]` | `default` — user to launch as (build 18980+) |
@@ -137,7 +137,7 @@ useWindowsTimezone=true
 | `[gpu]` | `enabled` (true), `appendLibPath` (true) |
 | `[time]` | `useWindowsTimezone` (true) |
 
-`options` only accepts DrvFs-specific options; permission masks are OR-ed together and only take effect when `metadata` is enabled. See [features-filesystem](features-filesystem.md).
+`options` only accepts DrvFs-specific options. Mount masks (`umask`, `fmask`, `dmask`) are OR-ed together and apply to existing and new files without WSL metadata, with or without `metadata`; they remove permissions calculated from Windows and do not change Windows permissions. With `metadata`, files carrying WSL metadata use the stored permissions, while files created from Linux follow the creating process's Linux umask (`022` by default), not the mount `umask`. See [features-filesystem](features-filesystem.md).
 
 <!--
 Source references:

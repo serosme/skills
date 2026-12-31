@@ -18,16 +18,22 @@ wsl df -h /                      # fallback on older WSL
 
 ## Resize (WSL 2.5+)
 
+`wsl --manage <Distro> --resize <size>` checks the filesystem and resizes it without starting the distro. `--resize` requires WSL 2.5+ (`wsl --version`, then `wsl --update`); only use manual steps if you cannot update.
+
 ```powershell
+wsl --export <Distro> D:\backup\<Distro>.vhdx --vhd   # back up first
 wsl --shutdown
 wsl --manage <Distro> --resize 512GB
 ```
 
-Accepts `<n>B/K/KB/M/MB/G/GB/T/TB`; decimals (`2.5TB`) are not supported. It runs `e2fsck` + `resize2fs` for you.
+The new size must be larger than the current maximum (a smaller value shrinks the disk). Accepts `<n>B/M/MB/G/GB/T/TB`; decimals (`2.5TB`) are not supported. It runs `e2fsck` + `resize2fs` for you.
 
 ### Manual resize (older WSL)
 
+> Back up the distribution first. If a step fails, the distribution may no longer start.
+
 ```powershell
+wsl --export <Distro> D:\backup\<Distro>.tar   # back up first
 wsl --shutdown
 diskpart
 DISKPART> Select vdisk file="<path-to-ext4.vhdx>"
@@ -36,15 +42,29 @@ DISKPART> expand vdisk maximum=<sizeInMB>
 DISKPART> exit
 ```
 
+Convert **Virtual size** from GB to MB using 1 GB = 1024 MB: 512 GB = 524288 MB, doubling to 1024 GB = 1048576 MB. The new value must be greater than the original.
+
 Then inside the distro:
 
 ```bash
-sudo mount -t devtmpfs none /dev
-mount | grep ext4            # find /dev/sdX
-sudo resize2fs /dev/sdX <sizeInMB>M
+findmnt -n -o SOURCE /      # find /dev/sdX
+sudo resize2fs <device>     # no size argument; fills the enlarged disk
 ```
 
+If `resize2fs` reports that the device does not exist, run `sudo mount -t devtmpfs none /dev` and retry. You may need to install `resize2fs` (`sudo apt install e2fsprogs`).
+
 Shrinking is much harder — size up deliberately.
+
+### If the distro does not start after expanding
+
+Do **not** unregister the distribution (that deletes its disk). Instead:
+
+1. `wsl --shutdown`
+2. Copy the distribution's `ext4.vhdx` to a safe location.
+3. `wsl --update` to WSL 2.5 or higher.
+4. `wsl --manage <Distro> --resize <size>`, with a size larger than the one already set.
+
+If it still does not start, use the VHD repair steps below or file an issue in the WSL repo.
 
 ## Locate the VHDX
 

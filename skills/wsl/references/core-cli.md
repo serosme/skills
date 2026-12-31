@@ -22,7 +22,7 @@ From Windows use `wsl`; from inside a Linux distro use `wsl.exe` (otherwise the 
 | Update WSL itself | `wsl --update` (`--web-download`, `--pre-release`) |
 | Status / version | `wsl --status`, `wsl --version` |
 | Stop one distro / everything | `wsl --terminate <Distro>`, `wsl --shutdown` |
-| Start in home dir | `wsl ~` |
+| Start in home dir | `wsl --cd "~"` (quote `~` in PowerShell 7.6+; `wsl ~` works in CMD/PS 5.1) |
 | Run as another user | `wsl -d <Distro> -u <User>` |
 | Change default user | `<Distro> config --default-user <User>` |
 | Export / import | `wsl --export`, `wsl --import`, `wsl --import-in-place` |
@@ -38,6 +38,7 @@ Short flags exist for the common ones: `-d` distribution, `-u` user, `-l` list, 
 `wsl <command>` forwards arguments verbatim to the default distro and behaves like a normal Linux process:
 
 - inherits the current Windows working directory (use `--cd <dir>` to override, `~` for home)
+- quote `~`: `wsl --cd "~"`; without quotes PowerShell 7.6+ expands it to the Windows home directory before running `wsl`
 - runs as the distro's default user, with the same Windows admin rights as the calling process
 - supports `sudo`, pipes and redirection: `wsl sudo apt-get update`, `wsl ls -la | findstr git`, `wsl ls -la > out.txt`
 - paths must be in Linux form: `wsl ls "/mnt/c/Program Files"`, not `C:\Program Files`

@@ -11,11 +11,11 @@ Both require WSL 2 plus an up-to-date Store WSL (`wsl --update`).
 
 Supported on Windows 10 build 19044+ / Windows 11. Linux X11 and Wayland apps render into normal Windows windows: Start-menu entries, taskbar pinning, alt-tab, copy/paste across OSes.
 
-Prerequisite: a **vGPU-capable Windows driver** from Intel / AMD / NVIDIA (this is what gives hardware-accelerated OpenGL).
+Prerequisite: a **vGPU-capable Windows driver** from Intel / AMD / NVIDIA / Qualcomm (Adreno for Snapdragon X Series; other Snapdragon devices via Windows Update or the manufacturer). This gives hardware-accelerated OpenGL. Install the Windows version of the driver on Windows, not a Linux display driver inside WSL. For NVIDIA GPUs, the CUDA Toolkit is not needed to run Linux GUI apps.
 
 ```bash
 sudo apt update
-sudo apt install -y gnome-text-editor gimp nautilus vlc x11-apps
+sudo apt install -y gnome-text-editor gimp nautilus dbus-x11 vlc x11-apps
 xeyes            # smoke test
 ```
 

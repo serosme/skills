@@ -52,8 +52,9 @@ Use **WSL 2** (full kernel, full syscall compatibility, systemd, containers, fas
 - project files must stay on NTFS and are consumed by Linux tools (WSL 1 crosses filesystems faster)
 - you need the same files built by both Windows and Linux toolchains
 - strict memory constraints apply (WSL 2 returns cached pages to Windows automatically via `autoMemoryReclaim` in `.wslconfig`; see [core-config](core-config.md))
+- you use VMware VMs that need nested virtualization, which is unavailable while WSL 2 is enabled
 
-Serial/USB is no longer a WSL 1 reason — WSL 2 does USB via usbipd-win. WSL 2 also needs virtualization enabled and coexists with VMware 15.5.5+, but not older VirtualBox setups.
+Serial/USB is no longer a WSL 1 reason — WSL 2 does USB via usbipd-win. WSL 2 also needs virtualization enabled. With WSL 2 active, VMware 15.5.5+ (Windows 10 2004+) can run but with limitations: existing VMs suspended before enabling WSL 2 may fail to resume (same for snapshots of running/suspended VMs), VMs with nested virtualization or CPU performance counters enabled may not start until those settings are cleared, and VMware requires the Windows Hypervisor Platform feature (separate from Virtual Machine Platform). VirtualBox 6+ claims WSL support but still has significant challenges, runs at reduced performance, and is unsupported. Turning off hypervisor-dependent Windows features (including Virtual Machine Platform) restores direct CPU virtualization access, but WSL 2 will not run; WSL 1 still can if its optional component is installed.
 
 Switch at any time (back up first, conversions of large filesystems are slow and can fail):
 

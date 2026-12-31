@@ -76,11 +76,11 @@ Names are case-sensitive. User-defined values take precedence over `autoProxy`-i
 
 When a Linux process touches `/mnt/c/...`:
 
-- **No metadata (default):** rwx bits are derived from the Windows user's effective access, mirrored to user/group/other. `chmod` can only toggle the Windows "read only" attribute (clearing all write bits). Ownership is always your WSL uid/gid.
-- **Metadata enabled:** Linux permissions come from NTFS extended attributes `$LXUID`, `$LXGID`, `$LXMOD`, `$LXDEV`, and `chmod` persists them. You still cannot exceed your real Windows access — `chmod 777` won't grant write access Windows denies.
+- **No metadata (default):** rwx bits are derived from the Windows user's effective access, mirrored to user/group/other. Mount masks (`umask`, `fmask`, `dmask`) are then applied to remove permissions from this result, for both existing and new files. `chmod` can only toggle the Windows "read only" attribute (clearing all write bits). Ownership is always your WSL uid/gid.
+- **Metadata enabled:** Linux permissions come from NTFS extended attributes `$LXUID`, `$LXGID`, `$LXMOD`, `$LXDEV`, and `chmod` persists them. Files without metadata still get the Windows-derived permissions with mount masks applied. Files created from Linux get metadata and follow the creating process's Linux umask (`022` by default), not the mount `umask`. You still cannot exceed your real Windows access — `chmod 777` won't grant write access Windows denies.
 - Non-regular files (symlinks, FIFOs, sockets, devices) also get an NTFS reparse point so `ls` type detection stays fast.
 
-Enable with `[automount] options="metadata"` in `wsl.conf` (plus `uid`/`gid`/`umask`/`fmask`/`dmask` as needed), then `wsl --shutdown`. Masks are OR-ed; `umask` applies to all, `dmask` dirs, `fmask` files.
+Enable with `[automount] options="metadata"` in `wsl.conf` (plus `uid`/`gid`/`umask`/`fmask`/`dmask` as needed), then `wsl --shutdown`. Masks work with or without `metadata`, are OR-ed (`umask` default `000`), and remove permissions rather than change Windows permissions; `umask` applies to all, `dmask` dirs, `fmask` files.
 
 Accessing Linux files from Windows (`\\wsl$`) runs as the distro's **default user** with umask `022`; there is no per-Windows-user mapping.
 

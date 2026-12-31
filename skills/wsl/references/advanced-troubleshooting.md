@@ -12,7 +12,7 @@ Start with the three facts: `wsl --version` (WSL package + kernel), `wsl -l -v` 
 | Error | Cause / fix |
 |---|---|
 | `0x1bc` on `--set-default-version 2` | Kernel component missing (often non-English locale). Install the WSL2 kernel MSI, or `wsl --update` |
-| `0x80370102` "required feature is not installed" | Enable **Virtual Machine Platform**, enable CPU virtualization (BIOS), reboot. `bcdedit /enum \| findstr hypervisorlaunchtype` must not be `Off` (`bcdedit /set hypervisorlaunchtype Auto`). In a VM: nested virtualization (`Set-VMProcessor -ExposeVirtualizationExtensions $true`). Azure: disable Trusted Launch |
+| `0x80370102` "required feature is not installed" | Enable **Virtual Machine Platform**, enable CPU virtualization (BIOS), reboot. `bcdedit /enum \| findstr hypervisorlaunchtype` must not be `Off` (`bcdedit /set hypervisorlaunchtype Auto`). In a VM: nested virtualization (`Set-VMProcessor -ExposeVirtualizationExtensions $true`). Azure: disable Trusted Launch. If VMware/VirtualBox are installed, update them (VMware 15.5.5+, VirtualBox 6+) or disable them; some features are limited while WSL 2 is enabled (see [features-distros](features-distros.md)) |
 | `0x80040306` on install | Legacy console. Uncheck "Use legacy console" in cmd.exe properties |
 | `0x80040154` after Windows update | WSL optional feature got disabled — re-enable it |
 | `0x8000FFFF` unexpected failure | "Catastrophic" install/start failure. Re-run as admin, `wsl --update`, `wsl --install -d <Distro>`, `wsl --shutdown`, then `SFC /SCANNOW` and `DISM /Online /Cleanup-Image /RestoreHealth` if files may be corrupt |
@@ -26,7 +26,8 @@ Start with the three facts: `wsl --version` (WSL package + kernel), `wsl -l -v` 
 | Symptom | Fix |
 |---|---|
 | No network at all on a work machine | Firewall "Rule Merging" = `No` in the Public profile blocks WSL; admin must add rules |
-| Broke after VPN connect | Prefer `networkingMode=mirrored` + `dnsTunneling=true` + `autoProxy=true`. NAT workaround: copy VPN DNS into `/etc/resolv.conf` and set `[network] generateResolvConf=false` — revert when the VPN disconnects |
+| No network even without VPN, or `Failed to start virtual networking` | Virtual Machine Platform feature missing — run `wsl.exe --install --no-distribution` as admin and restart; full Hyper-V alone is not enough (see [features-networking](features-networking.md)) |
+| Broke after VPN connect | Prefer `networkingMode=mirrored` + `dnsTunneling=true` + `autoProxy=true`. NAT workaround: copy VPN DNS into `/etc/resolv.conf` and set `[network] generateResolvConf=false` — revert when the VPN disconnects. If there is no network even with the VPN disconnected, check Virtual Machine Platform first |
 | Global Secure Access client | `dnsTunneling=false` or `networkingMode=nat` |
 | Cisco AnyConnect (NAT) | AnyConnect rewrites routes and breaks NAT; apply Cisco's WSL workaround or use mirrored mode |
 | No connectivity after disabling IPv6 | Don't use `DisabledComponents`; disable the binding: `Disable-NetAdapterBinding -Name "<adapter>" -ComponentID ms_tcpip6` |

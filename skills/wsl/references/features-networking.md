@@ -7,6 +7,8 @@ description: WSL networking — NAT vs mirrored mode, finding the distro/host IP
 
 Default mode is **NAT**: the WSL 2 VM has its own virtual NIC and IP, and Windows forwards `localhost` ports into it. On Windows 11 22H2+ prefer `networkingMode=mirrored`, which mirrors host interfaces into Linux.
 
+Both modes rely on Windows services from the **Virtual Machine Platform** feature. Without it WSL may start with no network and warn `Failed to start virtual networking - please install the optional component Virtual Machine Platform by running: wsl.exe --install --no-distribution`. Run that command as admin and restart, or enable Virtual Machine Platform in Windows features. The full Hyper-V feature is not required, and enabling it without Virtual Machine Platform may not restore connectivity.
+
 | Capability | NAT | Mirrored |
 |---|---|---|
 | Windows → Linux via `localhost` | yes (`localhostForwarding`) | yes (`127.0.0.1`, not `::1`) |
@@ -33,8 +35,9 @@ Lowercase `hostname -i` is a diagnostic placeholder (`127.0.1.1`), not the routa
 WSL 2 acts like a VM with a changing private IP, so publish a port on the Windows host:
 
 ```powershell
+wsl.exe hostname -I        # pick one IPv4 address from the output
 netsh interface portproxy add v4tov4 listenport=4000 listenaddress=0.0.0.0 `
-  connectport=4000 connectaddress=(wsl hostname -I)
+  connectport=4000 connectaddress=<yourWSLIPAddress>
 ```
 
 Applications must bind `0.0.0.0`, not `127.0.0.1`, to accept non-loopback traffic. Remember `localhostForwarding` only covers loopback.
