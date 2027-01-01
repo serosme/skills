@@ -2,7 +2,6 @@
 name: dbx
 version: 1.1.0
 description: "Use the DBX CLI to inspect DBX-managed database connections, explore schemas, run bounded read-only queries, generate DBML or schema documentation, and open tables in DBX Desktop. Use when the user asks to work with a database configured in DBX from a shell-capable AI agent. Never enable writes unless the user explicitly approves the exact operation."
-disable-model-invocation: true
 metadata:
   requires:
     bins: ["dbx"]

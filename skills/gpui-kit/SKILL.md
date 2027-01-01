@@ -1,7 +1,6 @@
 ---
 name: gpui-kit
 description: GPUI Kit（基于 GPUI 的 Rust 桌面 UI 框架）开发指南。用于编写或修改 gpui-kit 应用与组件，覆盖初始化与 Root、Entity/Context/Render/RenderOnce 状态模型、Styled 布局与主题、Action/KeyBinding/Focus、gpui-base 无样式原语、gpui-component 75+ 组件、gpui-shell JavaScript 扩展宿主，以及测试、无障碍、WebAssembly 与打包约束；也用于排查渲染、焦点、异步任务、滚动与组件选型问题。
-disable-model-invocation: true
 ---
 
 # GPUI Kit
